@@ -194,6 +194,30 @@ services:
         limits:
           memory: 224M
 
+  alloy:
+    image: grafana/alloy:v1.21.3
+    restart: unless-stopped
+    network_mode: host
+    pid: host
+    environment:
+      - GOVQL_GRAFANA_METRICS_TOKEN
+    command:
+      - run
+      - --server.http.listen-addr=127.0.0.1:12345
+      - --storage.path=/var/lib/alloy/data
+      - /etc/alloy/config.alloy
+    volumes:
+      - ./monitoring/config.alloy:/etc/alloy/config.alloy:ro
+      - alloy_data:/var/lib/alloy/data
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/host/root:ro,rslave
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
+
   vector:
     image: timberio/vector:latest-alpine
     restart: always
@@ -236,3 +260,4 @@ services:
 volumes:
   scraped-data:
   postgres-data:
+  alloy_data:
