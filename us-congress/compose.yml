@@ -201,6 +201,9 @@ services:
     pid: host
     environment:
       - GOVQL_GRAFANA_METRICS_TOKEN
+      - LOKI_ENDPOINT
+      - LOKI_USERNAME
+      - LOKI_API_KEY
     command:
       - run
       - --server.http.listen-addr=127.0.0.1:12345
