@@ -100,6 +100,29 @@ Consumer-facing API changes are tracked in [`CHANGELOG.md`](CHANGELOG.md) ([Keep
 
 The changelog is rendered on the docs site at `/docs/changelog`, as a section in the API Reference sidebar. The page `docs/docs/schema/changelog.md` is **generated** from `CHANGELOG.md` by `docs/scripts/sync-changelog.mjs` (runs automatically on `npm run build` / `npm run start`; run `npm run sync-changelog` to regenerate manually). Edit `CHANGELOG.md`, not the generated page.
 
+## Host monitoring
+
+The production Compose stack runs Grafana Alloy to collect CPU, memory,
+filesystem capacity, and disk I/O metrics from the VPS every 60 seconds.
+Alloy writes to Grafana Cloud using `GOVQL_GRAFANA_METRICS_TOKEN`, a
+`metrics:write` token encrypted in `.env` with dotenvx.
+
+After deploying, check `docker compose logs --tail=100 alloy` from
+`us-congress/` on the VPS. In Grafana Explore, query
+`up{job="integrations/node_exporter",instance="govql-production"}`.
+A value of `1` confirms that Alloy scraped the host and the sample reached
+Grafana. Check the Linux Server dashboards for CPU, memory, and `/` filesystem
+capacity. On the GovQL VPS, `/` also holds Docker's data directory.
+
+After deploying a change to `monitoring/config.alloy`, recreate Alloy so it
+mounts the current file. Run this from the deployed `us-congress/` checkout
+as the deployment user:
+
+```bash
+IMAGE_TAG="$(git rev-parse HEAD)" dotenvx run -- \
+  docker compose up -d --no-deps --force-recreate alloy
+```
+
 ## Deploying changes (one-click)
 
 Every change — code, schema, docs site — ships through the same pipeline, and
