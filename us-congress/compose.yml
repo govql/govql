@@ -201,6 +201,9 @@ services:
     pid: host
     environment:
       - GOVQL_GRAFANA_METRICS_TOKEN
+      - LOKI_ENDPOINT
+      - LOKI_USERNAME
+      - LOKI_API_KEY
     command:
       - run
       - --server.http.listen-addr=127.0.0.1:12345
@@ -212,32 +215,12 @@ services:
       - /proc:/host/proc:ro
       - /sys:/host/sys:ro
       - /:/host/root:ro,rslave
+      - /var/run/docker.sock:/var/run/docker.sock:ro
     logging:
       driver: json-file
       options:
         max-size: '10m'
         max-file: '3'
-
-  vector:
-    image: timberio/vector:latest-alpine
-    restart: always
-    command:
-      [
-        '--config',
-        '/etc/vector/vector.toml',
-        '--dangerously-allow-env-var-interpolation',
-      ]
-    volumes:
-      - ./vector/vector.toml:/etc/vector/vector.toml:ro
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-    environment:
-      - LOKI_ENDPOINT
-      - LOKI_USERNAME
-      - LOKI_API_KEY
-    deploy:
-      resources:
-        limits:
-          memory: 128M
 
   pdc-agent:
     image: grafana/pdc-agent:latest
