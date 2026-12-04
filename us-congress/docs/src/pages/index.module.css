@@ -45,18 +45,20 @@ header {
   position: relative;
 }
 .feedPanel {
+  box-sizing: border-box;
   height: 100%;
   padding: 2rem;
   text-align: left;
   overflow: hidden;
   background-color: var(--ifm-background-surface-color);
-  border-left: 1px solid var(--ifm-color-emphasis-200);
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 0.75rem 0 0 0.75rem;
   transition: transform 0.35s ease;
 }
 .feedToggle {
   position: absolute;
   top: 2rem;
-  right: 2rem;
+  right: 0.5rem;
   z-index: 2;
 }
 .feedPanel table {
@@ -68,6 +70,11 @@ header {
   padding: 0.5rem 0.75rem;
   border-radius: 0.5rem;
   background: var(--ifm-background-surface-color);
+}
+:global([data-theme='dark']) .feedPanel,
+:global([data-theme='dark']) .feedPanel table,
+:global([data-theme='dark']) .feedPanel h2 {
+  background-color: var(--ifm-background-color);
 }
 .subHeading {
   padding: 0.75em;
@@ -96,12 +103,14 @@ header {
   }
   .heroFeed {
     width: auto;
+    min-width: 0;
+    justify-self: stretch;
   }
   .feedPanel {
     height: auto;
+    min-width: 0;
     padding: 2rem;
-    border-left: 0;
-    border-top: 1px solid var(--ifm-color-emphasis-200);
+    border-radius: 0.75rem;
     transform: none;
   }
   .feedToggle {

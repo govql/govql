@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import Heading from '@theme/Heading';
+import styles from './styles.module.css';
 
 const API_URL = 'https://api.govql.us/graphql';
 // const API_URL = 'http://localhost:4000/graphql';
@@ -104,7 +105,7 @@ export default function Feed({ expanded }: FeedProps): ReactNode {
     );
   } else {
     body = (
-      <div style={{ overflowX: 'auto' }}>
+      <div className={styles.tableScroller}>
         <table
           style={{
             width: '100%',
