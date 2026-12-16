@@ -1,6 +1,9 @@
 {
   "name": "postgraphile-server",
   "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
   "dependencies": {
     "@fastify/cors": "^11.4.3",
     "@opentelemetry/api": "^1.9.1",

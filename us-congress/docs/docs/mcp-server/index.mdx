@@ -105,13 +105,16 @@ These limits are enforced by the GovQL API itself — the MCP server simply
 surfaces the errors:
 
 - **Max query depth: 10.** Deep nested queries get rejected.
-- **Max query complexity: ~10 billion points.** `first: N` multiplies child
-  cost by N, so very large page sizes on deeply nested queries can trip
-  this.
+- **Max query cost.** Each query is costed with PostgreSQL's own estimate of
+  the work it needs before it runs; queries over the limit are rejected with
+  error code `PLANNER_COST_LIMIT_EXCEEDED`. Very large page sizes on nested
+  connections are the usual cause — request smaller pages or add filters.
+- **Max execution time: 5 s.** Queries that run longer in PostgreSQL are
+  cancelled with an error.
 - **Rate limit: 100 requests / 60 s per source IP.** When triggered, you'll
   get HTTP 429 responses.
 
-A depth or complexity violation surfaces as a GraphQL `errors` entry in the
+A depth or cost violation surfaces as a GraphQL `errors` entry in the
 tool response — the agent can adjust the query and retry.
 
 ## Links
