@@ -179,8 +179,12 @@ services:
       - OTEL_EXPORTER_OTLP_ENDPOINT
       - OTEL_EXPORTER_OTLP_HEADERS
       # Cap the V8 heap. PostGraphile v5 is lean; 128 MB handles normal load
-      # and the complexity budget prevents runaway query allocations.
+      # and the planner-cost limit rejects the largest result sets before they
+      # run.
       - NODE_OPTIONS=--max-old-space-size=192
+      # Per-operation PostgreSQL planner-cost limit; unset means the default
+      # in postgraphile-server/src/plannerCost.js.
+      - MAX_GRAPHQL_PLANNER_COST
     depends_on:
       postgres:
         condition: service_healthy

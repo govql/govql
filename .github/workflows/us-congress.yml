@@ -187,6 +187,8 @@ jobs:
         run: cd us-congress/deploy && npm ci && npm test
       - name: Ingester tests
         run: cd us-congress/ingester && npm ci && npm test
+      - name: PostGraphile server tests
+        run: cd us-congress/postgraphile-server && npm ci && npm test
       # The pg-integration suite pins guarantees that live in Postgres
       # semantics (jsonb changed-check resume behavior, COALESCE no-op
       # guards) — it self-skips under plain `npm test`, so it must be run
