@@ -32,6 +32,8 @@ Change categories: **Added** (new capabilities), **Changed** (changes to existin
 
 ## [Unreleased]
 
+## [2026-12-17]
+
 ### Changed
 
 - Query cost limits now use PostgreSQL's own estimate of each query's cost instead of a
