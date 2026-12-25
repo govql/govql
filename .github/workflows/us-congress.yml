@@ -183,6 +183,21 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
+      # The deployed site regenerates the schema docs at image-build time
+      # (docs `prebuild`), but the generated pages are also committed — a
+      # migration PR that forgets `npm run generate-schema-docs` would merge
+      # stale committed docs. Re-run the generator (node builtins only, no
+      # install) and fail on any drift; porcelain, not just `git diff`, so a
+      # newly generated, not-yet-committed table page also fails (#150).
+      - name: Schema docs are up to date
+        run: |
+          node us-congress/docs/scripts/generate-schema-docs.mjs
+          if [ -n "$(git status --porcelain -- us-congress/docs/docs/schema/tables)" ]; then
+            echo "::error::Schema docs are stale — run 'npm run generate-schema-docs' in us-congress/docs and commit the result."
+            git status --porcelain -- us-congress/docs/docs/schema/tables
+            git diff -- us-congress/docs/docs/schema/tables
+            exit 1
+          fi
       - name: Deploy invariant tests
         run: cd us-congress/deploy && npm ci && npm test
       - name: Ingester tests
