@@ -1,4 +1,4 @@
-# The four app services (scraper, ingester, server, nginx) carry BOTH an
+# The app services (scraper, ingester, embeddings, server, nginx) carry BOTH an
 # `image:` reference and a `build:` section from one compose file. Production
 # sets IMAGE_TAG to a commit SHA and pulls the prebuilt GHCR image; local dev
 # builds from source (`docker compose ... up --build`), where IMAGE_TAG
@@ -27,7 +27,7 @@ services:
           memory: 256M
 
   postgres:
-    image: postgres:18-alpine
+    image: pgvector/pgvector:pg18
     restart: always
     # Tuned for a 1 GB host. Key changes from defaults:
     #   shared_buffers      64 MB  (default 128 MB) — main query cache
@@ -143,6 +143,30 @@ services:
         limits:
           memory: 96M
 
+  embeddings:
+    image: ghcr.io/govql/us-congress-embeddings:${IMAGE_TAG:-latest}
+    build: ./embeddings
+    restart: always
+    environment:
+      - DATABASE_URL
+      - EMBEDDING_MODEL
+      - EMBEDDING_DIMENSIONS
+    depends_on:
+      postgres:
+        condition: service_healthy
+      flyway:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ['CMD', 'python', '-c', "from urllib.request import urlopen; urlopen('http://127.0.0.1:4100/health', timeout=2).read()"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+
   nginx:
     # Custom image with the Docusaurus site baked in (see nginx/Dockerfile), so
     # deploying docs is an atomic container swap — no on-box `npm run build` and
@@ -174,6 +198,7 @@ services:
     environment:
       - DATABASE_URL
       - REDIS_URL
+      - EMBEDDINGS_URL=http://embeddings:4100
       - ENABLE_GRAPHIQL
       - LOG_LEVEL
       - OTEL_EXPORTER_OTLP_ENDPOINT
@@ -183,6 +208,8 @@ services:
       - NODE_OPTIONS=--max-old-space-size=192
     depends_on:
       postgres:
+        condition: service_healthy
+      embeddings:
         condition: service_healthy
       redis:
         condition: service_healthy
