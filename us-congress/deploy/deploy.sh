@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# On-box CI deploy for the checked-out commit: pull the four SHA-tagged app
+# On-box CI deploy for the checked-out commit: pull the five SHA-tagged app
 # images, verify they are byte-for-byte the digests CI just built, then hand
 # off to up.sh. Invoked by ci-deploy.sh with the expected digests on stdin,
 # one "<service> <sha256:...>" line per app service.
@@ -28,7 +28,7 @@ fi
 IMAGE_TAG="$(git rev-parse HEAD)"
 export IMAGE_TAG
 
-APP_SERVICES=(scraper ingester server nginx)
+APP_SERVICES=(scraper ingester embeddings server nginx)
 
 if [[ -z "$rollback" ]]; then
   digests="$(cat)"
