@@ -145,6 +145,29 @@ export const nodes = [
       'bills ON CONFLICT (bill_id) DO UPDATE (enriches vote-stub rows; identity columns never change); detail/titles enrichment COALESCEs per column (never NULLs a populated value); cosponsors/subjects/summaries are replaced per bill (DELETE + re-INSERT in one transaction), with unknown bioguide ids dropped FK-safely via the legislators JOIN',
   },
   {
+    id: 'generate-bill-embeddings',
+    stage: 'build',
+    domain: 'bills',
+    upstream: ['ingest-bills'],
+    reads: ['table:bills', 'table:bill_summaries', 'table:embeddings'],
+    writes: ['table:embeddings'],
+    trigger: {
+      cron: {
+        file: 'embeddings/embeddings_cron',
+        schedule: '35 * * * *',
+        match: 'trigger_embeddings.py',
+      },
+      readiness: 'processes bills that do not yet have embeddings; capped at 50 bills per run',
+    },
+    watermark: {
+      table: 'embeddings',
+      key: 'bill_id',
+      advances: 'after all chunks for a bill have been embedded and committed atomically',
+    },
+    idempotency:
+      'skips bills with existing embeddings; a per-process advisory lock prevents overlapping generator runs',
+  },
+  {
     id: 'scrape-legislators',
     stage: 'fetch',
     domain: 'legislators',
