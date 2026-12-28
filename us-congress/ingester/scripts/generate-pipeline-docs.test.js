@@ -112,13 +112,22 @@ test('crontabFilesFor always includes the known crontabs, even when no node refe
   const files = crontabFilesFor(nodes);
   assert.ok(files.includes('ingester/ingest_cron'));
   assert.ok(files.includes('scraper/scrape_cron'));
-  assert.deepEqual(KNOWN_CRONTABS, ['ingester/ingest_cron', 'scraper/scrape_cron']);
+  assert.deepEqual(KNOWN_CRONTABS, [
+    'ingester/ingest_cron',
+    'scraper/scrape_cron',
+    'embeddings/embeddings_cron',
+  ]);
 });
 
 test('crontabFilesFor unions in crontab files only the manifest knows about', () => {
   const nodes = makeNodes();
   nodes[0].trigger.cron.file = 'api/cleanup_cron';
-  assert.deepEqual(crontabFilesFor(nodes).sort(), ['api/cleanup_cron', 'ingester/ingest_cron', 'scraper/scrape_cron']);
+  assert.deepEqual(crontabFilesFor(nodes).sort(), [
+    'api/cleanup_cron',
+    'embeddings/embeddings_cron',
+    'ingester/ingest_cron',
+    'scraper/scrape_cron',
+  ]);
 });
 
 test('parseCrontab parses @-keyword shorthand schedules instead of dropping them', () => {
@@ -327,7 +336,7 @@ test('runCheck ignores file: and external: entries — only table: entries are v
   assert.deepEqual(runCheck(inputs), []);
 });
 
-test('the real manifest names the seven pipeline nodes', () => {
+test('the real manifest names the eight pipeline nodes', () => {
   assert.deepEqual(
     realNodes.map((n) => n.id),
     [
@@ -336,6 +345,7 @@ test('the real manifest names the seven pipeline nodes', () => {
       'build-aggregates',
       'fetch-bills',
       'ingest-bills',
+      'generate-bill-embeddings',
       'scrape-legislators',
       'ingest-legislators',
     ],
