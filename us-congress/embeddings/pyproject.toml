@@ -8,4 +8,5 @@ dependencies = [
     "opentelemetry-api>=1.46.1",
     "opentelemetry-sdk>=1.46.1",
     "psycopg[binary]>=3.2",
+    "sentence-transformers>=6.3.0",
 ]
