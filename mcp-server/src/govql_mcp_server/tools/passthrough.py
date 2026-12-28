@@ -69,8 +69,10 @@ async def execute_graphql(
       (e.g. `votePositionsByVoteIdList(filter: { state: { equalTo: "VT" } })`).
     - Sorting uses generated enums: `orderBy: VOTED_AT_DESC` (pattern:
       `{FIELD}_ASC` or `{FIELD}_DESC`).
-    - Hard limits enforced server-side: max query depth 10, max complexity
-      ~10 billion points (paginated lists cost pageSize × childCost).
+    - Hard limits enforced server-side: max query depth 10, a query-cost
+      limit based on PostgreSQL's estimate of the work (error code
+      PLANNER_COST_LIMIT_EXCEEDED; use smaller pages or filters), and a 5 s
+      execution timeout.
 
     Returns a dict with `data` (the GraphQL result), `errors` (if any —
     GraphQL errors are returned here as data, not as a tool failure, so you

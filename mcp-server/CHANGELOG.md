@@ -4,6 +4,15 @@ All notable changes to `govql-mcp-server` are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- `execute_graphql` description and README limits now describe the API's
+  PostgreSQL planner-cost limit (error code `PLANNER_COST_LIMIT_EXCEEDED`) and
+  5 s execution timeout, replacing the retired ~10-billion-point complexity
+  score.
+
 ## [0.4.0] — 2026-07-17
 
 *First PyPI release since 0.1.0; also delivers the previously unpublished

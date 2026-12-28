@@ -96,11 +96,14 @@ All env vars are optional — the package is zero-config for end users.
 ## Limits (enforced by the upstream API)
 
 - Max query depth: 10
-- Max query complexity: ~10 billion points (`first: N` multiplies child cost
-  by N — keep page sizes reasonable on deeply nested queries)
+- Max query cost: each query is costed with PostgreSQL's estimate of its work
+  before it runs; over-limit queries fail with error code
+  `PLANNER_COST_LIMIT_EXCEEDED` (keep page sizes reasonable on nested
+  connections)
+- Max execution time: 5 s in PostgreSQL
 - Rate limit: 100 requests / 60 s per source IP
 
-A depth or complexity violation surfaces as a GraphQL `errors` entry in the
+A depth or cost violation surfaces as a GraphQL `errors` entry in the
 tool response so the agent can adjust and retry.
 
 ## Data freshness

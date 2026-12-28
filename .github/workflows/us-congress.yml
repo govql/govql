@@ -203,6 +203,8 @@ jobs:
           cd us-congress/embeddings
           uv sync --frozen --no-dev --no-install-project
           uv run --no-sync python -m unittest discover -s tests -v
+      - name: PostGraphile server tests
+        run: cd us-congress/postgraphile-server && npm ci && npm test
       # The pg-integration suite pins guarantees that live in Postgres
       # semantics (jsonb changed-check resume behavior, COALESCE no-op
       # guards) — it self-skips under plain `npm test`, so it must be run

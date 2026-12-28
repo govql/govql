@@ -32,6 +32,18 @@ Change categories: **Added** (new capabilities), **Changed** (changes to existin
 
 ## [Unreleased]
 
+## [2026-12-17]
+
+### Changed
+
+- Query cost limits now use PostgreSQL's own estimate of each query's cost instead of a
+  score computed from page sizes (`first: N`) and nesting. The estimates for all the SQL a
+  request generates are added together; a request whose total exceeds the limit is
+  rejected before its expensive SQL runs, with a GraphQL error whose
+  `extensions.code` is `PLANNER_COST_LIMIT_EXCEEDED`. Large pages of simple
+  data are now judged by the work they need rather than by multiplied page sizes.
+  The depth limit (10) and rate limit are unchanged.
+
 ## [2026-11-23]
 
 ### Changed
