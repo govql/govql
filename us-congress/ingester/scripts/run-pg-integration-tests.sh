@@ -7,7 +7,7 @@ set -eu
 
 PORT=55441
 NAME=govql-pg-integration
-PG_IMAGE=postgres:16-alpine
+PG_IMAGE=pgvector/pgvector:pg16
 FLYWAY_IMAGE=flyway/flyway:12.9.0-alpine
 DIR=$(cd "$(dirname "$0")/.." && pwd)
 MIGRATIONS="$DIR/../db/migrations"
