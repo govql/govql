@@ -190,6 +190,7 @@ jobs:
       # install) and fail on any drift; porcelain, not just `git diff`, so a
       # newly generated, not-yet-committed table page also fails (#150).
       - name: Schema docs are up to date
+        if: github.event_name == 'pull_request'
         run: |
           node us-congress/docs/scripts/generate-schema-docs.mjs
           if [ -n "$(git status --porcelain -- us-congress/docs/docs/schema/tables)" ]; then
