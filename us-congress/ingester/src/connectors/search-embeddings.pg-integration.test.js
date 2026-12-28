@@ -11,8 +11,8 @@ test('semantic bill search returns the closest chunk once per bill', { skip }, a
   const pool = new pg.Pool({ connectionString: url, max: 1 });
   const client = await pool.connect();
   const billId = `hr${Date.now()}-119`;
-  const weakerVector = [1, ...Array(1535).fill(0)];
-  const matchingVector = [0, 1, ...Array(1534).fill(0)];
+  const weakerVector = [1, ...Array(383).fill(0)];
+  const matchingVector = [0, 1, ...Array(382).fill(0)];
   try {
     await client.query('BEGIN');
     await client.query(
