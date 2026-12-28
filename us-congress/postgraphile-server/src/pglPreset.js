@@ -4,6 +4,7 @@ import { makePgService } from 'postgraphile/adaptors/pg';
 import { PostGraphileAmberPreset } from 'postgraphile/presets/amber';
 import ConnectionFilterPlugin from 'postgraphile-plugin-connection-filter';
 import { pool } from './db.js';
+import CongressionalSearchPlugin from './extendSchema.js';
 // =============================================================================
 // PostGraphile v5 preset
 // =============================================================================
@@ -23,7 +24,7 @@ export const preset = {
 
   pgServices: [makePgService({ pool, schemas: ['public'] })],
 
-  plugins: [validationRulesPlugin],
+  plugins: [validationRulesPlugin, CongressionalSearchPlugin],
 
   schema: {
     // Enable filtering across FK relationships, e.g.
