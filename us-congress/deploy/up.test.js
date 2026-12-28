@@ -60,12 +60,12 @@ test('up.sh brings the stack up detached, pinned to the checked-out commit', () 
 });
 
 test('up.sh --pull pulls only the pinned app images before bringing the stack up', () => {
-  // Only the four SHA-tagged app services: an unscoped pull would also
+  // Only the SHA-tagged app services: an unscoped pull would also
   // re-resolve the floating third-party tags (vector, pdc-agent), silently
   // upgrading them on every deploy.
   const { sha, log } = runUp(['--pull']);
   assert.deepEqual(log, [
-    `IMAGE_TAG=${sha} dotenvx run -- docker compose pull scraper ingester server nginx`,
+    `IMAGE_TAG=${sha} dotenvx run -- docker compose pull scraper ingester embeddings server nginx`,
     `IMAGE_TAG=${sha} dotenvx run -- docker compose up -d`,
   ]);
 });

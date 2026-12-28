@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PRUNE = join(HERE, 'prune-images.sh');
-const APPS = ['scraper', 'ingester', 'server', 'nginx'];
+const APPS = ['scraper', 'ingester', 'embeddings', 'server', 'nginx'];
 const sha = (c) => c.repeat(40);
 
 /**
