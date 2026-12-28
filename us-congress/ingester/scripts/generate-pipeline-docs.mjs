@@ -49,7 +49,11 @@ export function parseCrontab(text) {
  * file whose nodes were all removed from the manifest still gets its jobs
  * flagged as unclaimed) plus any file a node references.
  */
-export const KNOWN_CRONTABS = ['ingester/ingest_cron', 'scraper/scrape_cron'];
+export const KNOWN_CRONTABS = [
+  'ingester/ingest_cron',
+  'scraper/scrape_cron',
+  'embeddings/embeddings_cron',
+];
 
 export function crontabFilesFor(nodes) {
   const files = new Set(KNOWN_CRONTABS);

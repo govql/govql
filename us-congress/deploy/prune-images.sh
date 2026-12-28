@@ -17,7 +17,7 @@ export PATH="$HOME/.local/bin:$PATH"
 
 : "${IMAGE_TAG:?prune-images: IMAGE_TAG (the current deploy sha) must be set}"
 
-APP_SERVICES=(scraper ingester server nginx)
+APP_SERVICES=(scraper ingester embeddings server nginx)
 KEEP_PREVIOUS=1 # prior SHA sets to retain beyond the current deploy
 
 for svc in "${APP_SERVICES[@]}"; do

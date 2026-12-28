@@ -17,7 +17,7 @@ export IMAGE_TAG
 if [[ "${1:-}" == "--pull" ]]; then
   # Only the SHA-tagged app images — an unscoped pull would also re-resolve
   # the floating third-party tags (vector, pdc-agent) on every deploy.
-  dotenvx run -- docker compose pull scraper ingester server nginx
+  dotenvx run -- docker compose pull scraper ingester embeddings server nginx
 fi
 
 dotenvx run -- docker compose up -d

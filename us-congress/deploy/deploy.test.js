@@ -1,5 +1,5 @@
 // Behavioral tests for deploy/deploy.sh — the on-box CI deploy step: pull the
-// four SHA-tagged app images, verify they are byte-for-byte the digests CI
+// five SHA-tagged app images, verify they are byte-for-byte the digests CI
 // built (stdin), then hand off to up.sh. GHCR tags are mutable; the digest
 // check is what makes the one-click approval trustworthy.
 import { test } from 'node:test';
@@ -11,7 +11,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const APPS = ['scraper', 'ingester', 'server', 'nginx'];
+const APPS = ['scraper', 'ingester', 'embeddings', 'server', 'nginx'];
 
 /**
  * Sandbox droplet checkout with the real deploy.sh + up.sh, a logging dotenvx
@@ -97,7 +97,7 @@ test('deploy.sh pulls the app images, verifies their digests, and hands off to u
   const { sha, exec, readLog } = runDeploy({ stdin: stdinFor(digests), pulled: digests });
   exec();
   const log = readLog();
-  assert.equal(log[0], `IMAGE_TAG=${sha} dotenvx run -- docker compose pull scraper ingester server nginx`);
+  assert.equal(log[0], `IMAGE_TAG=${sha} dotenvx run -- docker compose pull scraper ingester embeddings server nginx`);
   for (const name of APPS) {
     assert.ok(
       log.includes(`docker image inspect --format {{join .RepoDigests "\\n"}} ghcr.io/govql/us-congress-${name}:${sha}`),
@@ -143,7 +143,7 @@ test('deploy.sh --rollback pulls the retained images and starts the stack withou
   });
   exec();
   const log = readLog();
-  assert.equal(log[0], `IMAGE_TAG=${sha} dotenvx run -- docker compose pull scraper ingester server nginx`, 'pulls the four app images');
+  assert.equal(log[0], `IMAGE_TAG=${sha} dotenvx run -- docker compose pull scraper ingester embeddings server nginx`, 'pulls the five app images');
   assert.ok(!log.some((l) => /image inspect/.test(l)), 'no digest verification on the rollback path');
   const upIndex = log.indexOf(`IMAGE_TAG=${sha} dotenvx run -- docker compose up -d`);
   assert.ok(upIndex !== -1, 'brings the stack up');

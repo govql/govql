@@ -532,6 +532,7 @@ test('every pinned action meets its node24-runtime minimum major (guard against 
     'docker/metadata-action': 6,
     'docker/build-push-action': 7,
     'actions/create-github-app-token': 3,
+    'actions/setup-python': 5,
   };
   const uses = Object.values(workflow.jobs)
     .flatMap((j) => j.steps ?? [])

@@ -1,6 +1,6 @@
 name: us-congress
 
-# Build the four us-congress app images once, tag them by commit SHA, and push
+# Build the five us-congress app images once, tag them by commit SHA, and push
 # to GHCR. On a PR the images are built but not pushed (a pre-merge build check);
 # on merge to main they are built and pushed. Only us-congress/ changes trigger
 # this, so an mcp-server or root-docs change does not rebuild the stack.
@@ -55,6 +55,9 @@ jobs:
           - name: ingester
             context: us-congress/ingester
             dockerfile: us-congress/ingester/Dockerfile
+          - name: embeddings
+            context: us-congress/embeddings
+            dockerfile: us-congress/embeddings/Dockerfile
           - name: server
             context: us-congress/postgraphile-server
             dockerfile: us-congress/postgraphile-server/Dockerfile
@@ -173,7 +176,7 @@ jobs:
           overwrite: true
           retention-days: 90
 
-  # The deploy invariant tests (us-congress/deploy) and the ingester suite.
+  # The deploy invariant tests, ingester suite, and embeddings service tests.
   # deploy waits on this job, so a PR that breaks an invariant — dropping the
   # approval gate, referencing a new secret — fails before anything ships.
   test:
@@ -183,10 +186,23 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 24
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: 0.12.23
+          enable-cache: true
+          cache-dependency-glob: us-congress/embeddings/uv.lock
       - name: Deploy invariant tests
         run: cd us-congress/deploy && npm ci && npm test
       - name: Ingester tests
         run: cd us-congress/ingester && npm ci && npm test
+      - name: Embeddings service tests
+        run: |
+          cd us-congress/embeddings
+          uv sync --frozen --no-dev --no-install-project
+          uv run --no-sync python -m unittest discover -s tests -v
       - name: PostGraphile server tests
         run: cd us-congress/postgraphile-server && npm ci && npm test
       # The pg-integration suite pins guarantees that live in Postgres
