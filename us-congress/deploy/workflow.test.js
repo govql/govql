@@ -214,6 +214,20 @@ test('CI runs the invariant tests and deploy waits on them', () => {
   );
 });
 
+test('CI fails when committed schema docs drift from the migrations (#150)', () => {
+  const step = workflow.jobs.test.steps.find((s) =>
+    /generate-schema-docs\.mjs/.test(s.run ?? ''),
+  );
+  assert.ok(step, 'test job re-runs the schema-docs generator');
+  assert.match(
+    step.run,
+    /git status --porcelain -- us-congress\/docs\/docs\/schema\/tables/,
+    'drift check covers',
+  );
+  assert.match(step.run, /exit 1/, 'drift fails');
+  assert.match(step.run, /npm run generate-schema-docs/, 'fix command');
+});
+
 test('packages: write is scoped to the images job, not PR-triggered jobs at large', () => {
   assert.equal(
     workflow.permissions?.packages,

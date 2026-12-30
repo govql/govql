@@ -137,7 +137,7 @@ The per-table API docs are generated from the migration files by
 `us-congress/docs/scripts/generate-schema-docs.mjs`. Keep migrations hand-written,
 readable SQL (the generator parses `CREATE TABLE` / `COMMENT ON` /
 `ALTER TABLE … ADD COLUMN` statements — one column per `ADD COLUMN`);
-re-run `npm run generate-schema-docs` after schema changes.
+re-run `npm run generate-schema-docs` after schema changes. CI enforces this: the `test` job re-runs the generator and fails if the committed table docs drift from the migrations.
 
 ## Ingestion pipeline manifest & docs
 
